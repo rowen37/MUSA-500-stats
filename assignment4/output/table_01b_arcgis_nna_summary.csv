@@ -1,0 +1,11 @@
+item,value
+Software,ArcGIS Pro Average Nearest Neighbor (Spatial Statistics Tools)
+Input feature class,Philadelphia_Farmers_Markets201302 (n = 62)
+Distance method,Euclidean
+Study area,"Area entered manually: 3970679605 sq ft (Philadelphia boundary, 142.4 sq mi)"
+Observed mean distance (ft),3112.909666
+Expected mean distance under CSR (ft),4001.350379
+Nearest neighbor ratio,0.777965
+z-score,-3.344634
+p-value,0.000824
+Source,Transcribed from output/fig_03b_arcgis_nna_screenshot.png (tool completed 2026-12-05 16:54)
