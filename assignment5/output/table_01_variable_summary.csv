@@ -1,0 +1,6 @@
+"variable","description","mean","sd","min","median","max","n_zero"
+"MEDHVAL","Median house value (USD)",66288,60006,10000,53250,1000001,0
+"MEDHHINC","Median household income (USD)",31542,16298,2499,29719,200001,0
+"PCTBACHMOR","Percent of individuals with at least a bachelor's degree",16.08,17.77,0,10,92.99,143
+"PCTSINGLES","Percent of single/detached housing units",9.23,13.25,0,5.71,100,306
+"PCTVACANT","Percent of vacant housing units",11.29,9.63,0,9.09,77.12,163

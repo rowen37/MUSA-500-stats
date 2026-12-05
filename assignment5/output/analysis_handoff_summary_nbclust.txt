@@ -1,0 +1,11 @@
+Homework 5 Part A: scree plot and NbClust
+Data: 1720 block groups; variables MEDHVAL, MEDHHINC, PCTBACHMOR, PCTSINGLES, PCTVACANT; standardised with scale()
+Scree kmeans (and planned Part C): seed 671, nstart = 25, iter.max = 100
+NbClust 3.0.1 internal kmeans: package resets seed to 1; nstart = 1, iter.max = 10 (package defaults, not overridden).
+NbClust: distance = euclidean, min.nc = 2, max.nc = 15, method = kmeans, index = all
+Votes: k=2: 8; k=3: 3; k=4: 3; k=7: 2; k=8: 1; k=9: 1; k=15: 6
+Valid numeric votes: 24; graphical indices: 2; other excluded indices: 0
+Graphical indices (best_k = 0): Hubert, Dindex
+Optimal k = 2
+Scree WSS: k=1 8595; k=2 5964; k=3 4742; k=4 3821; k=5 3356; k=6 2902
+HW5_parameters.R already sets HW5_K <- 2 and matches this run; ready for Part C.

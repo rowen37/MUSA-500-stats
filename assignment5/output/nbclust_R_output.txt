@@ -1,0 +1,91 @@
+
+Within-cluster sum of squares by k:
+    k     wss pct_drop_from_previous
+1   1 8595.00                     NA
+2   2 5963.78                   30.6
+3   3 4742.09                   20.5
+4   4 3820.51                   19.4
+5   5 3356.38                   12.1
+6   6 2902.44                   13.5
+7   7 2667.60                    8.1
+8   8 2468.00                    7.5
+9   9 2296.91                    6.9
+10 10 2185.53                    4.8
+11 11 1986.33                    9.1
+12 12 1889.04                    4.9
+13 13 1787.89                    5.4
+14 14 1713.01                    4.2
+15 15 1609.86                    6.0
+16 16 1550.12                    3.7
+17 17 1495.86                    3.5
+18 18 1445.91                    3.3
+19 19 1390.52                    3.8
+20 20 1344.34                    3.3
+null device 
+          1 
+*** : The Hubert index is a graphical method of determining the number of clusters.
+                In the plot of Hubert index, we seek a significant knee that corresponds to a 
+                significant increase of the value of the measure i.e the significant peak in Hubert
+                index second differences plot. 
+ 
+*** : The D index is a graphical method of determining the number of clusters. 
+                In the plot of D index, we seek a significant knee (the significant peak in Dindex
+                second differences plot) that corresponds to a significant increase of the value of
+                the measure. 
+ 
+******************************************************************* 
+* Among all indices:                                                
+* 8 proposed 2 as the best number of clusters 
+* 3 proposed 3 as the best number of clusters 
+* 3 proposed 4 as the best number of clusters 
+* 2 proposed 7 as the best number of clusters 
+* 1 proposed 8 as the best number of clusters 
+* 1 proposed 9 as the best number of clusters 
+* 6 proposed 15 as the best number of clusters 
+
+                   ***** Conclusion *****                            
+ 
+* According to the majority rule, the best number of clusters is  2 
+ 
+ 
+******************************************************************* 
+null device 
+          1 
+
+Best number of clusters by index:
+        index best_k   index_value graphical
+1          KL      9  1.029050e+01     FALSE
+2          CH      2  7.579806e+02     FALSE
+3    Hartigan     15  3.170087e+02     FALSE
+4         CCC     15  1.930770e+01     FALSE
+5       Scott      4  1.828888e+03     FALSE
+6     Marriot      4  1.380877e+15     FALSE
+7      TrCovW      3  8.759511e+05     FALSE
+8      TraceW      4  4.641366e+02     FALSE
+9    Friedman     15  2.814000e+00     FALSE
+10      Rubin      8 -2.770000e-01     FALSE
+11     Cindex      7  6.670000e-02     FALSE
+12         DB     15  1.241100e+00     FALSE
+13 Silhouette      2  4.920000e-01     FALSE
+14       Duda      2  1.237200e+00     FALSE
+15   PseudoT2      2 -1.945686e+02     FALSE
+16      Beale      2 -5.978000e-01     FALSE
+17  Ratkowsky      3  3.827000e-01     FALSE
+18       Ball      3  1.401192e+03     FALSE
+19 PtBiserial      2  5.731000e-01     FALSE
+20       Frey      2  4.393700e+00     FALSE
+21    McClain      2  1.605000e-01     FALSE
+22       Dunn     15  1.420000e-02     FALSE
+23     Hubert      0  0.000000e+00      TRUE
+24    SDindex      7  6.504500e+00     FALSE
+25     Dindex      0  0.000000e+00      TRUE
+26       SDbw     15  7.110000e-01     FALSE
+
+Votes by number of clusters:
+
+ 2  3  4  7  8  9 15 
+ 8  3  3  2  1  1  6 
+null device 
+          1 
+
+Optimal k (most votes  ): 2 
