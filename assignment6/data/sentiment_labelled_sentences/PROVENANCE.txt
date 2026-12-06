@@ -1,0 +1,16 @@
+Sentiment Labelled Sentences Data Set
+Source: UCI Machine Learning Repository, dataset ID 331
+https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip
+Downloaded: 2026-12-05 (snapshot; committed so all analyses run offline)
+
+Original paper (required citation):
+  Kotzias, D., Denil, M., De Bie, T., Buntine, W. (2015).
+  "From Group to Individual Labels using Deep Features", KDD 2015.
+
+Contents: sentence \t label (1 = positive, 0 = negative), UTF-8.
+  amazon_cells_labelled.txt - 1000 sentences from amazon.com product (cell phone) reviews
+  imdb_labelled.txt         - 1000 sentences from imdb.com movie reviews
+  yelp_labelled.txt         - 1000 sentences from yelp.com restaurant reviews
+Each file: 500 positive + 500 negative. 3000 entries total.
+Parent corpora: Maas et al. 2011 (imdb), McAuley et al. 2013 (amazon),
+Yelp Dataset Challenge.

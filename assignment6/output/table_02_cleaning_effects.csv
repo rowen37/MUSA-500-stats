@@ -1,0 +1,11 @@
+"step","description","total_tokens","unique_terms"
+"s1","Raw sentences (as downloaded)",35494,8017
+"s2","Lowercase + contraction expansion (isn't -> is not)",35770,7337
+"s3","Punctuation/special characters removed",36378,5174
+"s4","Numbers removed",36128,5080
+"s5","Stopwords removed (full list)",18326,4962
+"s6","Lemmatized (textstem)",18327,4021
+"s7","1-character tokens removed  == final 'clean' (Task B)",18034,3997
+"s5n","Stopwords removed (negation kept)",18947,4966
+"s6n","Lemmatized (negation kept)",18948,4025
+"s7n","1-char removed  == final 'clean_keep_neg' (Task C)",18655,4001

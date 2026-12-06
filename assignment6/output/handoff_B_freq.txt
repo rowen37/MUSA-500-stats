@@ -1,0 +1,29 @@
+HW6 Task B handoff: term frequency + word cloud (Person B -> C)
+================================================================
+Generated: 2026-12-05 17:46 EST
+R 4.5.3; packages: wordcloud 2.6, dplyr 1.2.1
+
+PRODUCTS:
+  data/processed_freq/term_freq_global.csv         all terms, n, per-1000 tokens
+  data/processed_freq/term_freq_by_source.csv       n per source
+  data/processed_freq/tfidf_by_source.csv           tf, idf, tf_idf per source
+  output/fig_03_wordcloud.png                      word cloud (min.freq 20, 150 max words)
+  output/fig_04_top_terms_by_source.png             frequency vs TF-IDF per platform
+  output/table_03_top_terms.csv                     global top 30
+  output/table_04_tfidf_by_source.csv               TF-IDF top 15 per source
+
+KEY FINDINGS (usable in the report):
+  1. 155 terms at min.freq >= 20 make the cloud; top global terms: good (436), great (206), movie (201).
+     Polarity words (great/good/bad...) dominate BECAUSE the dataset was
+     designed with clearly positive/negative sentences (cite Kotzias et al. 2015).
+  2. TF-IDF separates the three domains almost perfectly: expect
+     movie/film/plot (imdb), phone/battery/headset (amazon),
+     food/service/place (yelp) -- check table_04 for the actual lists.
+  3. Lexicon-scored words appear in the cloud (great, good, bad, love, best),
+     linking B's frequencies to C's sentiment analysis.
+
+NOTES FOR C:
+  Sentiment scoring must use corpus_clean_keep_neg.csv (Task A), not this
+  stopword-free corpus: negation words are absent here.
+  term_freq_global.csv can support the Results narrative (e.g., share of
+  sentiment-bearing tokens).

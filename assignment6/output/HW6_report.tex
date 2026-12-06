@@ -1,0 +1,527 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  10pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{float}
+\floatplacement{figure}{H}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Text Mining Online Review Sentences: Corpus Cleaning, Word Clouds, and Lexicon-Based Sentiment Analysis},
+  pdfauthor={Qiwen Bian, Manching Ho, Fujia Zheng},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Text Mining Online Review Sentences: Corpus Cleaning, Word
+Clouds, and Lexicon-Based Sentiment Analysis}
+\author{Qiwen Bian, Manching Ho, Fujia Zheng}
+\date{CPLN 671 / MUSA 500}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}\label{introduction}
+
+Online reviews are one of the most abundant and consequential forms of
+everyday text. Movie-goers choose films, shoppers choose products, and
+diners choose restaurants partly on the basis of what others write, and
+platforms rank and recommend using the same signals. Reading millions of
+reviews individually is impossible, which makes automated text
+mining---summarizing what reviews talk about and how positively they
+talk about it---a practical problem for businesses, consumers, and the
+analysts who advise them.
+
+This report mines a corpus of 3,000 sentiment-labelled review sentences
+drawn from three platforms: IMDb (movies), Amazon (cell-phone
+accessories), and Yelp (restaurants). The analysis follows the full
+text-mining pipeline covered in class: building a corpus from raw text,
+cleaning it (lowercasing, removing characters and stop words,
+lemmatization), visualizing the most frequent terms as a word cloud,
+isolating each platform's distinctive vocabulary with TF-IDF, and
+scoring every sentence with three sentiment lexicons (NRC, Bing, and
+AFINN). Because every sentence also carries a human sentiment label, we
+can go one step further than a typical homework report and measure how
+well each lexicon reproduces the human judgment---turning the sentiment
+analysis from a descriptive exercise into a validated one.
+
+\section{Methods}\label{methods}
+
+\subsection{Data and corpus
+construction}\label{data-and-corpus-construction}
+
+The text data set is the ``Sentiment Labelled Sentences'' corpus
+(Kotzias, Denil, De Bie \& Buntine 2015), distributed through the UCI
+Machine Learning Repository (data set ID 331). It contains 3,000 English
+sentences---1,000 from each platform---each labelled by a human as
+positive (1) or negative (0), with 500 of each per platform. A
+\textbf{corpus} is simply an organized collection of documents; here
+each sentence is one document, comfortably exceeding the 50-entry
+minimum. The balanced design means that a classifier guessing randomly
+is correct half the time, so 50\% is the chance-level benchmark for any
+sentiment scoring method.
+
+\subsection{Corpus cleaning}\label{corpus-cleaning}
+
+Raw text cannot be compared fairly while capitalization, punctuation,
+numbers, and inflection vary. The cleaning pipeline, applied identically
+to every sentence, was:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Lowercasing}, so ``Good'' and ``good'' are the same term.
+\item
+  \textbf{Contraction expansion} before punctuation removal, so
+  ``isn't'' becomes ``is not'' and negation survives as the word
+  ``not''.
+\item
+  \textbf{Removal of punctuation/special characters and numbers}.
+\item
+  \textbf{Stop-word removal.} Stop words are high-frequency function
+  words (``the'', ``of'', ``and'') that carry little topical meaning.
+  One standard decision matters here: default stop lists include
+  negation words (``not'', ``no'', ``nor''), which are noise for
+  frequency analysis but essential for sentiment. We therefore produced
+  two cleaned corpora: one with the full stop list for the word cloud
+  analysis, and one that preserves negation words for sentiment scoring.
+\item
+  \textbf{Lemmatization.} Lemmatization maps inflected forms to their
+  dictionary headword (``worse''→``bad'', ``films''→``film''), unlike
+  \textbf{stemming}, which chops suffixes with rules and can produce
+  non-words (``studied''→``studi''). We lemmatize with the
+  \texttt{textstem} package; stemming (\texttt{SnowballC}) is the
+  commoner, cheaper cousin.
+\item
+  Removal of leftover one-character fragments.
+\end{enumerate}
+
+\subsection{Term frequency, word clouds, and
+TF-IDF}\label{term-frequency-word-clouds-and-tf-idf}
+
+A \textbf{term frequency} is the number of times a word occurs in the
+corpus. A \textbf{word cloud} displays frequent words scaled by their
+frequency, so the most common terms are largest---compact but
+unsystematic: position carries no meaning and small differences are
+unreadable. To move beyond shared English vocabulary, we also computed
+\textbf{TF-IDF} for each platform, treating each platform's pooled text
+as one pseudo-document: TF-IDF = (term's share of the platform's tokens)
+× log(3 / number of platforms using the term). Words used by all three
+platforms score zero, so TF-IDF isolates the vocabulary that makes each
+platform different.
+
+\subsection{Sentiment analysis}\label{sentiment-analysis}
+
+\textbf{Sentiment analysis} estimates the emotional polarity of text. We
+use the \textbf{lexicon} approach: a dictionary of words with
+pre-assigned sentiment values, requiring no training data. Three widely
+used lexicons are applied sentence by sentence:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Bing (Hu \& Liu 2004):} \textasciitilde6,800 words scored +1
+  (positive) or -1 (negative).
+\item
+  \textbf{AFINN (Nielsen 2011):} \textasciitilde3,300 words scored from
+  -5 to +5, capturing intensity.
+\item
+  \textbf{NRC (Mohammad \& Turney 2013):} \textasciitilde13,900 words
+  associated with two sentiments and eight basic emotions (anger,
+  anticipation, disgust, fear, joy, sadness, surprise, trust), enabling
+  an emotion profile in addition to polarity.
+\end{itemize}
+
+A sentence's score is the sum of its words' lexicon values; score
+\textgreater{} 0 is read as positive, \textless{} 0 as negative.
+Sentences with no lexicon words score 0: since this corpus contains no
+neutral sentences, a zero score is a lexicon miss, so we report
+\textbf{coverage} (the share of sentences scored) separately from
+\textbf{accuracy} (agreement with the human label among scored
+sentences) instead of forcing an arbitrary tie-break. As a robustness
+check, the Bing lexicon was also applied to the raw, un-lemmatized
+sentences.
+
+\section{Results}\label{results}
+
+\subsection{Corpus and cleaning
+effects}\label{corpus-and-cleaning-effects}
+
+The corpus comprises 3,000 sentences (500 positive + 500 negative per
+platform; Figure 1), with a median length of 10 raw words. Cleaning
+changes the vocabulary substantially (Figure 2, Table 1): the raw text
+holds 35494 tokens and 8017 unique terms; after the full pipeline the
+stop-word-free corpus retains 18,034 tokens and 3,997 terms. Stop-word
+removal alone removes about half of all tokens (36,128 → 18,326), and
+lemmatization merges nearly 1,000 inflectional variants (4962 → 4021
+types). The final document-term matrix (3,000 documents) is 99.85\%
+sparse, typical of short texts. The pipeline is visible in one example:
+\emph{``So there is no way for me to plug it in here in the US unless I
+go by a converter.''} becomes
+\texttt{way\ plug\ us\ unless\ go\ converter} for frequency analysis,
+while the sentiment corpus keeps the negation word \texttt{no}.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6750}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1625}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1625}}@{}}
+\caption{Tokens and unique terms after each cleaning
+step.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pipeline step
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Total tokens
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unique terms
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pipeline step
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Total tokens
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unique terms
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Raw sentences (as downloaded) & 35,494 & 8,017 \\
+Lowercase + contraction expansion (isn't -\textgreater{} is not) &
+35,770 & 7,337 \\
+Punctuation/special characters removed & 36,378 & 5,174 \\
+Numbers removed & 36,128 & 5,080 \\
+Stopwords removed (full list) & 18,326 & 4,962 \\
+Lemmatized (textstem) & 18,327 & 4,021 \\
+1-character tokens removed == final `clean' (Task B) & 18,034 & 3,997 \\
+Stopwords removed (negation kept) & 18,947 & 4,966 \\
+Lemmatized (negation kept) & 18,948 & 4,025 \\
+1-char removed == final `clean\_keep\_neg' (Task C) & 18,655 & 4,001 \\
+\end{longtable}
+
+\begin{figure}
+\centering
+\includegraphics{/Users/rogerbqw/Downloads/penn_work/MUSA-500-stats/assignment6/output/HW6_report_files/7b1d39f60d8a7116630e768072eb7a9fb5b95367.png}
+\caption{Corpus composition and sentence lengths.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics{/Users/rogerbqw/Downloads/penn_work/MUSA-500-stats/assignment6/output/HW6_report_files/12f671d3072b32251d18ef2287a095602ea09dca.png}
+\caption{Effect of each cleaning step on tokens and unique terms.}
+\end{figure}
+
+\subsection{Word cloud and term
+frequencies}\label{word-cloud-and-term-frequencies}
+
+The word cloud (Figure 3) is dominated by polarity words: ``good'' (436
+occurrences, 24.18 per 1,000 tokens) and ``great'' lead, with ``bad'',
+``best'', ``love'' and ``excellent'' all prominent; platform
+nouns---``movie'', ``film'', ``phone'', ``food''---form the second tier
+(Table 2). This is partly an artifact of the corpus design: Kotzias et
+al.~selected sentences with \emph{clear} sentiment, so evaluative
+vocabulary towers over neutral filler.
+
+\begin{longtable}[]{@{}rlrr@{}}
+\caption{Most frequent terms in the cleaned corpus (top
+12).}\tabularnewline
+\toprule\noalign{}
+Rank & Term & Count & Per 1,000 tokens \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Rank & Term & Count & Per 1,000 tokens \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & good & 436 & 24.18 \\
+2 & great & 206 & 11.42 \\
+3 & movie & 201 & 11.15 \\
+4 & film & 182 & 10.09 \\
+5 & phone & 169 & 9.37 \\
+6 & work & 143 & 7.93 \\
+7 & bad & 142 & 7.87 \\
+8 & one & 140 & 7.76 \\
+9 & like & 136 & 7.54 \\
+10 & time & 135 & 7.49 \\
+11 & go & 129 & 7.15 \\
+12 & make & 123 & 6.82 \\
+\end{longtable}
+
+The platform contrast sharpens under TF-IDF (Figure 4, Table 3): IMDb's
+distinctive vocabulary is film-craft language (\emph{film, character,
+plot, script, cast, cinematography}); Amazon's is product hardware
+(\emph{phone, battery, headset, charger, bluetooth, reception}); Yelp's
+is restaurant service (\emph{food, service, restaurant, delicious,
+pizza, staff, sushi}). The three domains are almost perfectly separable
+from vocabulary alone, and each list also carries valence information
+(e.g.~``delicious'' for Yelp, ``predictable'' as an IMDb criticism)---a
+natural bridge to sentiment scoring.
+
+\begin{longtable}[]{@{}lll@{}}
+\caption{Most distinctive terms per platform (top 6 by
+TF-IDF).}\tabularnewline
+\toprule\noalign{}
+Platform & Term & TF-IDF \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Platform & Term & TF-IDF \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+imdb & film & 0.0272 \\
+imdb & movie & 0.0111 \\
+imdb & character & 0.0087 \\
+imdb & act & 0.0072 \\
+imdb & story & 0.0048 \\
+imdb & actor & 0.0042 \\
+\end{longtable}
+
+\begin{figure}
+\centering
+\includegraphics{/Users/rogerbqw/Downloads/penn_work/MUSA-500-stats/assignment6/output/HW6_report_files/86e71deb06103f0ad04c3d4ddc12cb9bf5f23533.png}
+\caption{Word cloud of the most frequent terms (words occurring at least
+20 times).}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics{/Users/rogerbqw/Downloads/penn_work/MUSA-500-stats/assignment6/output/HW6_report_files/d6af453aaf81ca143b475ff351e558d154bb995e.png}
+\caption{Top terms per platform: raw frequency vs TF-IDF.}
+\end{figure}
+
+\subsection{Sentiment analysis and
+validation}\label{sentiment-analysis-and-validation}
+
+All three lexicons recover sentiment far above chance (Figure 5, Table
+4). Among scored sentences, Bing agrees with the human label on 84.4\%
+of sentences (coverage 75.8\%), AFINN on 82.6\% (coverage 75.9\%), and
+NRC on 76.3\% (coverage 66.3\%). Bing's advantage is consistent across
+platforms (83.2\%--85.5\%), and the results barely change when scoring
+raw instead of lemmatized text (Bing: 84.9\%), so the pipeline choices
+are not driving the conclusions. The \textasciitilde24\% of unscored
+sentences are simply those without any lexicon vocabulary.
+
+\begin{longtable}[]{@{}llrll@{}}
+\caption{Lexicon coverage and accuracy against the human
+labels.}\tabularnewline
+\toprule\noalign{}
+Group & Lexicon & Scored sentences & Coverage & Accuracy (scored) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Group & Lexicon & Scored sentences & Coverage & Accuracy (scored) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+imdb & nrc & 737 & 73.7\% & 79.2\% \\
+amazon & nrc & 601 & 60.1\% & 75.4\% \\
+yelp & nrc & 651 & 65.1\% & 73.9\% \\
+imdb & bing & 775 & 77.5\% & 83.2\% \\
+amazon & bing & 780 & 78\% & 85.5\% \\
+yelp & bing & 718 & 71.8\% & 84.4\% \\
+imdb & afinn & 788 & 78.8\% & 84.3\% \\
+amazon & afinn & 762 & 76.2\% & 83.2\% \\
+yelp & afinn & 726 & 72.6\% & 80.3\% \\
+ALL SOURCES & nrc & 1989 & 66.3\% & 76.3\% \\
+ALL SOURCES & bing & 2273 & 75.8\% & 84.4\% \\
+ALL SOURCES & afinn & 2276 & 75.9\% & 82.6\% \\
+\end{longtable}
+
+The NRC emotion profile (Figure 6) shows positive categories leading
+everywhere---trust and joy are the largest associations, highest for
+Yelp (over 100 associations per 1,000 tokens)---while IMDb carries the
+heaviest negative loadings (fear, sadness, disgust), consistent with
+movie plots describing conflict even in positive reviews.
+
+The failures are systematic rather than random. Table 5 shows the
+highest-confidence Bing errors: negation is the clearest pattern
+(``absolutely \textbf{no} warmth\ldots{} charm'' scores +2 for
+``warmth''/``charm''; ``certainly \textbf{not}\ldots{}
+distinction\ldots{} good way'' scores +2 for ``good''), and topically
+dark words mislead on positive reviews (a laudatory description of a
+war-time drama scores -4 through ``wart'', ``jealousy'', ``cowardice'').
+Lexicons read words; humans read sentences.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0783}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1478}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0696}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.7043}}@{}}
+\caption{Selected high-confidence Bing
+misclassifications.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Platform
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Label
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Score
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sentence (cleaned, negation kept)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Platform
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Label
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Score
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sentence (cleaned, negation kept)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+imdb & negative (human) & Bing 2 & absolutely no warmth charm scene
+character \\
+imdb & negative (human) & Bing 2 & certainly not mean distinction good
+way \\
+imdb & positive (human) & Bing -4 & masterful piece film make many theme
+simmer occasionally boil wart study poet\ldots{} \\
+imdb & negative (human) & Bing 3 & lead man charisma free \\
+imdb & negative (human) & Bing 3 & probably good director not spend
+movie showcase art work really noteworthy \\
+\end{longtable}
+
+\begin{figure}
+\centering
+\includegraphics{/Users/rogerbqw/Downloads/penn_work/MUSA-500-stats/assignment6/output/HW6_report_files/10b5551443837f8a686b09bb119caa339e6770a9.png}
+\caption{Mean lexicon scores and accuracy against human labels, by
+platform.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics{/Users/rogerbqw/Downloads/penn_work/MUSA-500-stats/assignment6/output/HW6_report_files/0e767d82a27e9c7b2ad21f055567c0d509bfbc0c.png}
+\caption{NRC emotion associations per 1,000 tokens, by platform.}
+\end{figure}
+
+\section{Discussion}\label{discussion}
+
+These findings are interesting partly because of how much unglamorous
+word-counting achieves: with no training data, a look-up table of word
+polarities reproduces human sentiment judgments on 76--84\% of sentences
+across three very different domains, and the 50\%-chance baseline makes
+that gap meaningful. Equally informative are the systematic failure
+modes---negation and topical vocabulary---which do not arise randomly
+and therefore can be engineered against: valence shifters (``not good'')
+are exactly what n-gram and negation-aware scoring schemes address, and
+the domain words that mislead (``wart'', ``jealousy'' in a positive
+review) argue for domain-aware lexicons or supervised classifiers when
+the stakes are higher than a homework report. The decision we made
+upstream---to build one corpus without negation words for frequency
+analysis and one with them for sentiment---is visible in the results and
+illustrates how cleaning choices are analysis choices.
+
+Future analyses we would want to conduct: (1) negation-aware scoring
+(flipping the polarity of words within a ``not'' scope) to quantify how
+much of the Bing error mass it recovers; (2) a supervised baseline
+(e.g.~logistic regression or Naïve Bayes on the document-term matrix) to
+see how far beyond 84\% the lexicon-free approach can go; (3)
+cross-domain testing---training on Yelp and testing on IMDb---to measure
+how sentiment vocabulary transfers; and (4) applying the same pipeline
+to a civic text corpus such as 311 service requests or public-hearing
+comments, where the same cheap, transparent lexicon methods could give
+planners a first read on how residents feel about neighborhoods and
+services.
+
+\section{References}\label{references}
+
+Hu, M., \& Liu, B. (2004). Mining and summarizing customer reviews.
+\emph{KDD 2004}. (Bing Liu opinion lexicon.)
+
+Kotzias, D., Denil, M., De Bie, T., \& Buntine, W. (2015). From group to
+individual labels using deep features. \emph{KDD 2015}. (Source of the
+labelled sentences; UCI ML Repository ID 331.)
+
+Mohammad, S. M., \& Turney, P. D. (2013). Crowdsourcing a word--emotion
+association lexicon. \emph{Computational Intelligence}, 29(3), 436--465.
+(NRC emotion lexicon.)
+
+Nielsen, F. Å. (2011). A new ANEW: Evaluation of a word list for
+sentiment analysis in microblogs. \emph{CEUR Workshop Proceedings}.
+(AFINN.)
+
+R packages: \texttt{tm} 0.7-16, \texttt{textstem} 0.1-4,
+\texttt{wordcloud} 2.6, \texttt{syuzhet} 1.0-7, \texttt{dplyr},
+\texttt{ggplot2} (R 4.5.3).
+
+\end{document}

@@ -1,0 +1,34 @@
+HW6 Task A handoff: corpus construction and cleaning (Person A -> B, C)
+================================================================
+Generated: 2026-12-05 17:48 EST
+R 4.5.3; packages: tm 0.7.16, textstem 0.1.4
+
+DATA (read raw):
+  data/sentiment_labelled_sentences/  UCI ID 331, Kotzias et al. KDD 2015.
+  3000 entries = imdb/amazon/yelp x (500 pos + 500 neg); label 1 = positive.
+  Lines split on the LAST tab (IMDb has embedded tabs). doc_id = SOURCE_0001.
+
+PRODUCTS (write these, read only these):
+  data/processed_corpus/corpus_raw.csv           doc_id, source, label, text_raw
+  data/processed_corpus/corpus_clean.csv         doc_id, source, label, text   (Task B)
+  data/processed_corpus/corpus_clean_keep_neg.csv  same columns               (Task C)
+  data/processed_corpus/vocabulary_steps.csv    per-step token/type counts
+
+PIPELINE (order matters, contraction expansion BEFORE punctuation removal):
+  lowercase -> won't/can't/n't expanded to 'not' forms -> punctuation -> numbers
+  -> stopwords (tm::stopwords('en')) -> lemmatize (textstem) -> drop 1-char tokens.
+  Negation words kept in the Task-C variant: cannot, no, nor, not
+  Vocabulary: 8017 raw types -> 3997 (clean) / 4001 (keep_neg) after cleaning.
+  DTM (clean corpus): 3000 docs x 3942 terms, sparsity 99.85%.
+
+NOTES FOR B:
+  Use corpus_clean.csv (negation words are gone there, as is standard for word clouds).
+  tf-idf by source: expect movie vs phone vs restaurant vocabularies to separate.
+NOTES FOR C:
+  Use corpus_clean_keep_neg.csv for lexicon scoring (negation words preserved),
+  corpus_raw.csv if you want a robustness check on un-lemmatized text.
+  The dataset is balanced: 50% accuracy = chance level for any classifier.
+Example transformation (doc AMAZON_0001):
+  raw : So there is no way for me to plug it in here in the US unless I go by a converter.
+  B    : way plug us unless go converter
+  C    : no way plug us unless go converter

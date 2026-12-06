@@ -1,0 +1,162 @@
+---
+title: "Text Mining Online Review Sentences: Corpus Cleaning, Word Clouds, and Lexicon-Based Sentiment Analysis"
+author: "Qiwen Bian, Manching Ho, Fujia Zheng"
+date: "CPLN 671 / MUSA 500"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    self_contained: true
+    theme: flatly
+  pdf_document:
+    keep_tex: true
+fontsize: 10pt
+geometry: margin=0.8in
+header-includes:
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=FALSE, warning=FALSE, message=FALSE)
+t01 <- read.csv('../output/table_01_corpus_summary.csv')
+t02 <- read.csv('../output/table_02_cleaning_effects.csv')
+t03 <- read.csv('../output/table_03_top_terms.csv')
+t04 <- read.csv('../output/table_04_tfidf_by_source.csv')
+t05 <- read.csv('../output/table_05_lexicon_accuracy.csv')
+t06 <- read.csv('../output/table_06_sentiment_summary.csv')
+mis <- read.csv('../data/processed_sentiment/misclassified_examples.csv')
+g <- function(m) t01$value[t01$metric == m]
+acc <- function(lx) t05$accuracy_scored[t05$group == 'ALL SOURCES' & t05$lexicon == lx]
+cov <- function(lx) t05$coverage[t05$group == 'ALL SOURCES' & t05$lexicon == lx]
+```
+
+# Introduction
+
+Online reviews are one of the most abundant and consequential forms of everyday text. Movie-goers choose films, shoppers choose products, and diners choose restaurants partly on the basis of what others write, and platforms rank and recommend using the same signals. Reading millions of reviews individually is impossible, which makes automated text mining—summarizing what reviews talk about and how positively they talk about it—a practical problem for businesses, consumers, and the analysts who advise them.
+
+This report mines a corpus of 3,000 sentiment-labelled review sentences drawn from three platforms: IMDb (movies), Amazon (cell-phone accessories), and Yelp (restaurants). The analysis follows the full text-mining pipeline covered in class: building a corpus from raw text, cleaning it (lowercasing, removing characters and stop words, lemmatization), visualizing the most frequent terms as a word cloud, isolating each platform's distinctive vocabulary with TF-IDF, and scoring every sentence with three sentiment lexicons (NRC, Bing, and AFINN). Because every sentence also carries a human sentiment label, we can go one step further than a typical homework report and measure how well each lexicon reproduces the human judgment—turning the sentiment analysis from a descriptive exercise into a validated one.
+
+# Methods
+
+## Data and corpus construction
+
+The text data set is the "Sentiment Labelled Sentences" corpus (Kotzias, Denil, De Bie & Buntine 2015), distributed through the UCI Machine Learning Repository (data set ID 331). It contains 3,000 English sentences—1,000 from each platform—each labelled by a human as positive (1) or negative (0), with 500 of each per platform. A **corpus** is simply an organized collection of documents; here each sentence is one document, comfortably exceeding the 50-entry minimum. The balanced design means that a classifier guessing randomly is correct half the time, so 50% is the chance-level benchmark for any sentiment scoring method.
+
+## Corpus cleaning
+
+Raw text cannot be compared fairly while capitalization, punctuation, numbers, and inflection vary. The cleaning pipeline, applied identically to every sentence, was:
+
+1. **Lowercasing**, so "Good" and "good" are the same term.
+2. **Contraction expansion** before punctuation removal, so "isn't" becomes "is not" and negation survives as the word "not".
+3. **Removal of punctuation/special characters and numbers**.
+4. **Stop-word removal.** Stop words are high-frequency function words ("the", "of", "and") that carry little topical meaning. One standard decision matters here: default stop lists include negation words ("not", "no", "nor"), which are noise for frequency analysis but essential for sentiment. We therefore produced two cleaned corpora: one with the full stop list for the word cloud analysis, and one that preserves negation words for sentiment scoring.
+5. **Lemmatization.** Lemmatization maps inflected forms to their dictionary headword ("worse"→"bad", "films"→"film"), unlike **stemming**, which chops suffixes with rules and can produce non-words ("studied"→"studi"). We lemmatize with the `textstem` package; stemming (`SnowballC`) is the commoner, cheaper cousin.
+6. Removal of leftover one-character fragments.
+
+## Term frequency, word clouds, and TF-IDF
+
+A **term frequency** is the number of times a word occurs in the corpus. A **word cloud** displays frequent words scaled by their frequency, so the most common terms are largest—compact but unsystematic: position carries no meaning and small differences are unreadable. To move beyond shared English vocabulary, we also computed **TF-IDF** for each platform, treating each platform's pooled text as one pseudo-document: TF-IDF = (term's share of the platform's tokens) × log(3 / number of platforms using the term). Words used by all three platforms score zero, so TF-IDF isolates the vocabulary that makes each platform different.
+
+## Sentiment analysis
+
+**Sentiment analysis** estimates the emotional polarity of text. We use the **lexicon** approach: a dictionary of words with pre-assigned sentiment values, requiring no training data. Three widely used lexicons are applied sentence by sentence:
+
+- **Bing (Hu & Liu 2004):** ~6,800 words scored +1 (positive) or -1 (negative).
+- **AFINN (Nielsen 2011):** ~3,300 words scored from -5 to +5, capturing intensity.
+- **NRC (Mohammad & Turney 2013):** ~13,900 words associated with two sentiments and eight basic emotions (anger, anticipation, disgust, fear, joy, sadness, surprise, trust), enabling an emotion profile in addition to polarity.
+
+A sentence's score is the sum of its words' lexicon values; score > 0 is read as positive, < 0 as negative. Sentences with no lexicon words score 0: since this corpus contains no neutral sentences, a zero score is a lexicon miss, so we report **coverage** (the share of sentences scored) separately from **accuracy** (agreement with the human label among scored sentences) instead of forcing an arbitrary tie-break. As a robustness check, the Bing lexicon was also applied to the raw, un-lemmatized sentences.
+
+# Results
+
+## Corpus and cleaning effects
+
+The corpus comprises 3,000 sentences (500 positive + 500 negative per platform; Figure 1), with a median length of `r g('Median sentence length (raw words)')` raw words. Cleaning changes the vocabulary substantially (Figure 2, Table 1): the raw text holds `r format(g('Total tokens (raw)'), big.mark=',')` tokens and `r format(g('Unique terms (raw)'), big.mark=',')` unique terms; after the full pipeline the stop-word-free corpus retains `r format(t02$total_tokens[t02$step=='s7'], big.mark=',')` tokens and `r format(t02$unique_terms[t02$step=='s7'], big.mark=',')` terms. Stop-word removal alone removes about half of all tokens (`r format(t02$total_tokens[t02$step=='s4'], big.mark=',')` → `r format(t02$total_tokens[t02$step=='s5'], big.mark=',')`), and lemmatization merges nearly 1,000 inflectional variants (`r t02$unique_terms[t02$step=='s5']` → `r t02$unique_terms[t02$step=='s6']` types). The final document-term matrix (3,000 documents) is `r g('DTM sparsity')` sparse, typical of short texts. The pipeline is visible in one example: *"So there is no way for me to plug it in here in the US unless I go by a converter."* becomes `way plug us unless go converter` for frequency analysis, while the sentiment corpus keeps the negation word `no`.
+
+```{r cleaning-table}
+vs <- t02[, c('description', 'total_tokens', 'unique_terms')]
+vs$total_tokens <- format(vs$total_tokens, big.mark = ',')
+vs$unique_terms <- format(vs$unique_terms, big.mark = ',')
+knitr::kable(vs, caption = 'Tokens and unique terms after each cleaning step.', row.names = FALSE,
+  col.names = c('Pipeline step', 'Total tokens', 'Unique terms'))
+```
+
+![Corpus composition and sentence lengths.](../output/fig_01_corpus_overview.png)
+
+![Effect of each cleaning step on tokens and unique terms.](../output/fig_02_cleaning_steps.png)
+
+## Word cloud and term frequencies
+
+The word cloud (Figure 3) is dominated by polarity words: "good" (436 occurrences, `r t03$freq_per_1000_tokens[1]` per 1,000 tokens) and "great" lead, with "bad", "best", "love" and "excellent" all prominent; platform nouns—"movie", "film", "phone", "food"—form the second tier (Table 2). This is partly an artifact of the corpus design: Kotzias et al. selected sentences with *clear* sentiment, so evaluative vocabulary towers over neutral filler.
+
+```{r topterms-table}
+tt <- t03[t03$rank <= 12, c('rank', 'term', 'n', 'freq_per_1000_tokens')]
+knitr::kable(tt, caption = 'Most frequent terms in the cleaned corpus (top 12).', row.names = FALSE,
+  col.names = c('Rank', 'Term', 'Count', 'Per 1,000 tokens'))
+```
+
+The platform contrast sharpens under TF-IDF (Figure 4, Table 3): IMDb's distinctive vocabulary is film-craft language (*film, character, plot, script, cast, cinematography*); Amazon's is product hardware (*phone, battery, headset, charger, bluetooth, reception*); Yelp's is restaurant service (*food, service, restaurant, delicious, pizza, staff, sushi*). The three domains are almost perfectly separable from vocabulary alone, and each list also carries valence information (e.g. "delicious" for Yelp, "predictable" as an IMDb criticism)—a natural bridge to sentiment scoring.
+
+```{r tfidf-table}
+tf <- t04[t04$rank <= 6, c('source', 'term', 'tf_idf')]
+tf$tf_idf <- formatC(tf$tf_idf, format = 'f', digits = 4)
+knitr::kable(tf, caption = 'Most distinctive terms per platform (top 6 by TF-IDF).',
+  row.names = FALSE, col.names = c('Platform', 'Term', 'TF-IDF'))
+```
+
+![Word cloud of the most frequent terms (words occurring at least 20 times).](../output/fig_03_wordcloud.png)
+
+![Top terms per platform: raw frequency vs TF-IDF.](../output/fig_04_top_terms_by_source.png)
+
+## Sentiment analysis and validation
+
+All three lexicons recover sentiment far above chance (Figure 5, Table 4). Among scored sentences, Bing agrees with the human label on `r round(100*acc('bing'),1)`% of sentences (coverage `r round(100*cov('bing'),1)`%), AFINN on `r round(100*acc('afinn'),1)`% (coverage `r round(100*cov('afinn'),1)`%), and NRC on `r round(100*acc('nrc'),1)`% (coverage `r round(100*cov('nrc'),1)`%). Bing's advantage is consistent across platforms (`r round(100*t05$accuracy_scored[t05$group=='imdb' & t05$lexicon=='bing'],1)`%–`r round(100*t05$accuracy_scored[t05$group=='amazon' & t05$lexicon=='bing'],1)`%), and the results barely change when scoring raw instead of lemmatized text (Bing: `r round(100*acc('bing (raw text)'),1)`%), so the pipeline choices are not driving the conclusions. The ~24% of unscored sentences are simply those without any lexicon vocabulary.
+
+```{r accuracy-table}
+a5 <- t05[t05$group %in% c('imdb', 'amazon', 'yelp', 'ALL SOURCES') &
+          t05$lexicon != 'bing (raw text)',
+          c('group', 'lexicon', 'n_scored', 'coverage', 'accuracy_scored')]
+a5$coverage <- paste0(round(100 * a5$coverage, 1), '%')
+a5$accuracy_scored <- paste0(round(100 * a5$accuracy_scored, 1), '%')
+knitr::kable(a5, caption = 'Lexicon coverage and accuracy against the human labels.',
+  row.names = FALSE, col.names = c('Group', 'Lexicon', 'Scored sentences',
+                                  'Coverage', 'Accuracy (scored)'))
+```
+
+The NRC emotion profile (Figure 6) shows positive categories leading everywhere—trust and joy are the largest associations, highest for Yelp (over 100 associations per 1,000 tokens)—while IMDb carries the heaviest negative loadings (fear, sadness, disgust), consistent with movie plots describing conflict even in positive reviews.
+
+The failures are systematic rather than random. Table 5 shows the highest-confidence Bing errors: negation is the clearest pattern ("absolutely **no** warmth... charm" scores +2 for "warmth"/"charm"; "certainly **not**... distinction... good way" scores +2 for "good"), and topically dark words mislead on positive reviews (a laudatory description of a war-time drama scores -4 through "wart", "jealousy", "cowardice"). Lexicons read words; humans read sentences.
+
+```{r misclass}
+mis2 <- mis[match(c('IMDB_0068','IMDB_0173','IMDB_0621','IMDB_0181','IMDB_0208'), mis$doc_id), ]
+mis2 <- mis2[, c('source', 'label', 'score_bing', 'text')]
+mis2$label <- paste(mis2$label, '(human)')
+mis2$score_bing <- paste0('Bing ', mis2$score_bing)
+mis2$text <- ifelse(nchar(mis2$text) > 78,
+  paste0(sub('\\s+\\S*$', '', substr(mis2$text, 1, 78)), '...'), mis2$text)
+knitr::kable(mis2, caption = 'Selected high-confidence Bing misclassifications.',
+  row.names = FALSE, col.names = c('Platform', 'Label', 'Score', 'Sentence (cleaned, negation kept)'))
+```
+
+![Mean lexicon scores and accuracy against human labels, by platform.](../output/fig_05_sentiment_by_source.png)
+
+![NRC emotion associations per 1,000 tokens, by platform.](../output/fig_06_nrc_emotions.png)
+
+# Discussion
+
+These findings are interesting partly because of how much unglamorous word-counting achieves: with no training data, a look-up table of word polarities reproduces human sentiment judgments on 76–84% of sentences across three very different domains, and the 50%-chance baseline makes that gap meaningful. Equally informative are the systematic failure modes—negation and topical vocabulary—which do not arise randomly and therefore can be engineered against: valence shifters ("not good") are exactly what n-gram and negation-aware scoring schemes address, and the domain words that mislead ("wart", "jealousy" in a positive review) argue for domain-aware lexicons or supervised classifiers when the stakes are higher than a homework report. The decision we made upstream—to build one corpus without negation words for frequency analysis and one with them for sentiment—is visible in the results and illustrates how cleaning choices are analysis choices.
+
+Future analyses we would want to conduct: (1) negation-aware scoring (flipping the polarity of words within a "not" scope) to quantify how much of the Bing error mass it recovers; (2) a supervised baseline (e.g. logistic regression or Naïve Bayes on the document-term matrix) to see how far beyond 84% the lexicon-free approach can go; (3) cross-domain testing—training on Yelp and testing on IMDb—to measure how sentiment vocabulary transfers; and (4) applying the same pipeline to a civic text corpus such as 311 service requests or public-hearing comments, where the same cheap, transparent lexicon methods could give planners a first read on how residents feel about neighborhoods and services.
+
+# References
+
+Hu, M., & Liu, B. (2004). Mining and summarizing customer reviews. *KDD 2004*. (Bing Liu opinion lexicon.)
+
+Kotzias, D., Denil, M., De Bie, T., & Buntine, W. (2015). From group to individual labels using deep features. *KDD 2015*. (Source of the labelled sentences; UCI ML Repository ID 331.)
+
+Mohammad, S. M., & Turney, P. D. (2013). Crowdsourcing a word–emotion association lexicon. *Computational Intelligence*, 29(3), 436–465. (NRC emotion lexicon.)
+
+Nielsen, F. Å. (2011). A new ANEW: Evaluation of a word list for sentiment analysis in microblogs. *CEUR Workshop Proceedings*. (AFINN.)
+
+R packages: `tm` 0.7-16, `textstem` 0.1-4, `wordcloud` 2.6, `syuzhet` 1.0-7, `dplyr`, `ggplot2` (R 4.5.3).

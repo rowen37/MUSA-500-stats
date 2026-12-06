@@ -1,0 +1,14 @@
+"group","lexicon","n_scored","coverage","accuracy_scored","n_correct","tp","fp","tn","fn"
+"imdb","nrc",737,0.737,0.7924,584,332,115,252,38
+"amazon","nrc",601,0.601,0.7537,453,256,100,197,48
+"yelp","nrc",651,0.651,0.7389,481,321,146,160,24
+"imdb","bing",775,0.775,0.8323,645,336,77,309,53
+"amazon","bing",780,0.78,0.8551,667,416,97,251,16
+"yelp","bing",718,0.718,0.844,606,392,100,214,12
+"imdb","afinn",788,0.788,0.8426,664,365,93,299,31
+"amazon","afinn",762,0.762,0.832,634,417,113,217,15
+"yelp","afinn",726,0.726,0.803,583,395,123,188,20
+"ALL SOURCES","nrc",1989,0.663,0.7632,NA,NA,NA,NA,NA
+"ALL SOURCES","bing",2273,0.7577,0.8438,NA,NA,NA,NA,NA
+"ALL SOURCES","afinn",2276,0.7587,0.8264,NA,NA,NA,NA,NA
+"ALL SOURCES","bing (raw text)",2271,0.757,0.849,NA,NA,NA,NA,NA
